@@ -27,6 +27,9 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL || "https://automateai.vercel.app"
+  ),
   title: "AI Automation for Small Business | Save 20+ Hours a Week",
   description:
     "We build custom AI automation systems for small businesses. Lead follow-up, customer support, document processing, and more. Fixed price, delivered in days.",
