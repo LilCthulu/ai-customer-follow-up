@@ -40,3 +40,12 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# internal docs
+specs/
+content/
+plan.md
+prompt-*.md
+loop-*.sh
+CLAUDE.md
+AGENTS.md
