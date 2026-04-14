@@ -42,7 +42,7 @@ const tiers = [
 
 export default function Pricing() {
   return (
-    <section id="pricing" className="py-20 px-4">
+    <section id="pricing" className="py-20 px-4 scroll-mt-20">
       <div className="max-w-5xl mx-auto text-center">
         <h2 className="text-3xl md:text-4xl font-bold text-secondary">
           Simple, Transparent Pricing
@@ -56,7 +56,7 @@ export default function Pricing() {
               key={t.name}
               className={`relative p-8 rounded-2xl border text-left ${
                 t.featured
-                  ? "border-primary shadow-xl shadow-primary/10 scale-105"
+                  ? "border-primary shadow-xl shadow-primary/10 md:scale-105"
                   : "border-border"
               }`}
             >

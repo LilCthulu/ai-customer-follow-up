@@ -13,7 +13,7 @@ export default function SocialProof() {
           software. Now we bring that expertise to small businesses — at a price
           that makes sense.
         </p>
-        <div className="mt-10 grid grid-cols-3 gap-8">
+        <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-8">
           <div>
             <p className="text-3xl font-bold text-primary">3–7</p>
             <p className="text-sm text-muted mt-1">Days to deliver</p>

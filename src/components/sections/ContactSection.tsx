@@ -15,7 +15,7 @@ export default function ContactSection() {
   const [leadData, setLeadData] = useState<LeadData | null>(null);
 
   return (
-    <section id="contact" className="py-20 px-4 bg-gray-50">
+    <section id="contact" className="py-20 px-4 bg-gray-50 scroll-mt-20">
       <div className="max-w-2xl mx-auto">
         <h2 className="text-3xl md:text-4xl font-bold text-center text-secondary">
           Get Your Free AI Audit
@@ -24,7 +24,7 @@ export default function ContactSection() {
           Tell us about your business and we&apos;ll show you exactly what can
           be automated.
         </p>
-        <div className="mt-10 bg-white rounded-2xl shadow-lg p-8">
+        <div className="mt-10 bg-white rounded-2xl shadow-lg p-5 sm:p-8">
           {leadData ? (
             <ChatInterface leadData={leadData} />
           ) : (

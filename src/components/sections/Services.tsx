@@ -28,7 +28,7 @@ const services = [
 
 export default function Services() {
   return (
-    <section id="services" className="py-20 px-4">
+    <section id="services" className="py-20 px-4 scroll-mt-20">
       <div className="max-w-6xl mx-auto">
         <h2 className="text-3xl md:text-4xl font-bold text-center text-secondary">
           What We Automate
