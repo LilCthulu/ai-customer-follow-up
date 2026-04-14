@@ -1,7 +1,7 @@
 const services = [
   {
     icon: "⚡",
-    title: "AI Lead Follow-Up",
+    title: "AI Customer Follow-Up",
     desc: "Auto-respond to new leads in seconds, 24/7. Never lose a prospect to slow response times again.",
   },
   {

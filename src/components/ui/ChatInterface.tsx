@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, useCallback } from "react";
 
 interface Message {
   role: "assistant" | "user";
@@ -18,6 +18,7 @@ export default function ChatInterface({ leadData }: { leadData: LeadData }) {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [streaming, setStreaming] = useState(false);
   const [done, setDone] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
   const initialized = useRef(false);
@@ -25,8 +26,6 @@ export default function ChatInterface({ leadData }: { leadData: LeadData }) {
   useEffect(() => {
     if (initialized.current) return;
     initialized.current = true;
-
-    // Start the AI conversation with context from the form
     startConversation();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -35,22 +34,82 @@ export default function ChatInterface({ leadData }: { leadData: LeadData }) {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages]);
 
-  const startConversation = async () => {
-    setLoading(true);
-    try {
+  const fetchChat = useCallback(
+    async (chatMessages: Message[]) => {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: [],
-          leadData,
-        }),
+        body: JSON.stringify({ messages: chatMessages, leadData }),
       });
 
-      const data = await res.json();
-      setMessages([{ role: "assistant", content: data.message }]);
+      const contentType = res.headers.get("content-type") || "";
 
+      // Handle streaming SSE response
+      if (contentType.includes("text/event-stream")) {
+        setStreaming(true);
+        setLoading(false);
+
+        const reader = res.body!.getReader();
+        const decoder = new TextDecoder();
+        let accumulatedText = "";
+        let conversationDone = false;
+
+        // Add empty assistant message to stream into
+        const streamingMsg: Message = { role: "assistant", content: "" };
+        const withStreaming = [...chatMessages, streamingMsg];
+
+        while (true) {
+          const { done: readerDone, value } = await reader.read();
+          if (readerDone) break;
+
+          const chunk = decoder.decode(value, { stream: true });
+          const lines = chunk.split("\n");
+
+          for (const line of lines) {
+            if (!line.startsWith("data: ")) continue;
+            try {
+              const data = JSON.parse(line.slice(6));
+              if (data.token) {
+                accumulatedText += data.token;
+                withStreaming[withStreaming.length - 1] = {
+                  role: "assistant",
+                  content: accumulatedText,
+                };
+                setMessages([...withStreaming]);
+              }
+              if (data.done) {
+                conversationDone = data.isDone;
+                if (data.fullText) {
+                  withStreaming[withStreaming.length - 1] = {
+                    role: "assistant",
+                    content: data.fullText,
+                  };
+                  setMessages([...withStreaming]);
+                }
+              }
+            } catch {
+              // skip unparseable
+            }
+          }
+        }
+
+        setStreaming(false);
+        if (conversationDone) setDone(true);
+        return;
+      }
+
+      // Handle non-streaming JSON response (canned fallback)
+      const data = await res.json();
+      setMessages([...chatMessages, { role: "assistant", content: data.message }]);
       if (data.done) setDone(true);
+    },
+    [leadData]
+  );
+
+  const startConversation = async () => {
+    setLoading(true);
+    try {
+      await fetchChat([]);
     } catch {
       setMessages([
         {
@@ -65,7 +124,7 @@ export default function ChatInterface({ leadData }: { leadData: LeadData }) {
   };
 
   const sendMessage = async () => {
-    if (!input.trim() || loading || done) return;
+    if (!input.trim() || loading || streaming || done) return;
 
     const userMsg: Message = { role: "user", content: input.trim() };
     const newMessages = [...messages, userMsg];
@@ -74,19 +133,7 @@ export default function ChatInterface({ leadData }: { leadData: LeadData }) {
     setLoading(true);
 
     try {
-      const res = await fetch("/api/chat", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          messages: newMessages,
-          leadData,
-        }),
-      });
-
-      const data = await res.json();
-      setMessages([...newMessages, { role: "assistant", content: data.message }]);
-
-      if (data.done) setDone(true);
+      await fetchChat(newMessages);
     } catch {
       setMessages([
         ...newMessages,
@@ -152,12 +199,12 @@ export default function ChatInterface({ leadData }: { leadData: LeadData }) {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={(e) => e.key === "Enter" && sendMessage()}
             placeholder="Type your response..."
-            disabled={loading}
+            disabled={loading || streaming}
             className="flex-1 px-4 py-3 rounded-lg border border-border focus:border-primary focus:ring-2 focus:ring-primary/20 outline-none transition text-sm disabled:opacity-50"
           />
           <button
             onClick={sendMessage}
-            disabled={loading || !input.trim()}
+            disabled={loading || streaming || !input.trim()}
             className="px-5 py-3 bg-primary text-white rounded-lg font-medium hover:bg-primary-dark transition-colors disabled:opacity-50 text-sm"
           >
             Send

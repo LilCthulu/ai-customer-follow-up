@@ -36,7 +36,6 @@ const STATUS_COLORS: Record<string, string> = {
 };
 
 const STORAGE_KEY = "automateai-crm-leads";
-const CRM_PASSWORD = "admin"; // Override with env var in production
 
 function getLeads(): Lead[] {
   if (typeof window === "undefined") return [];
@@ -51,6 +50,7 @@ function saveLeads(leads: Lead[]) {
 export default function CRMPage() {
   const [authed, setAuthed] = useState(false);
   const [password, setPassword] = useState("");
+  const [authError, setAuthError] = useState(false);
   const [leads, setLeads] = useState<Lead[]>([]);
   const [filter, setFilter] = useState("All");
   const [showAdd, setShowAdd] = useState(false);
@@ -65,6 +65,24 @@ export default function CRMPage() {
     saveLeads(newLeads);
   }, []);
 
+  const tryAuth = async () => {
+    try {
+      const res = await fetch("/api/crm-auth", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ password }),
+      });
+      if (res.ok) {
+        setAuthed(true);
+        setAuthError(false);
+      } else {
+        setAuthError(true);
+      }
+    } catch {
+      setAuthError(true);
+    }
+  };
+
   if (!authed) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-gray-50">
@@ -76,14 +94,15 @@ export default function CRMPage() {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             onKeyDown={(e) => {
-              if (e.key === "Enter" && password === CRM_PASSWORD) setAuthed(true);
+              if (e.key === "Enter") tryAuth();
             }}
             className="w-full px-4 py-3 border border-border rounded-lg mb-3"
           />
+          {authError && (
+            <p className="text-sm text-red-500 mb-3">Incorrect password</p>
+          )}
           <button
-            onClick={() => {
-              if (password === CRM_PASSWORD) setAuthed(true);
-            }}
+            onClick={tryAuth}
             className="w-full py-3 bg-primary text-white rounded-lg font-medium"
           >
             Enter
@@ -95,6 +114,14 @@ export default function CRMPage() {
 
   const filtered =
     filter === "All" ? leads : leads.filter((l) => l.status === filter);
+
+  // Sort by last contact date, oldest first (needs attention)
+  const sorted = [...filtered].sort((a, b) => {
+    const dateA = new Date(a.lastContact).getTime();
+    const dateB = new Date(b.lastContact).getTime();
+    return dateA - dateB;
+  });
+
   const pipeline = leads.filter((l) => l.status !== "Lost");
   const pipelineValue = pipeline.reduce((s, l) => s + l.dealValue, 0);
   const needFollowUp = leads.filter((l) => {
@@ -104,6 +131,15 @@ export default function CRMPage() {
     threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
     return last < threeDaysAgo;
   });
+
+  // Status counts for dashboard
+  const statusCounts = STATUSES.reduce(
+    (acc, s) => {
+      acc[s] = leads.filter((l) => l.status === s).length;
+      return acc;
+    },
+    {} as Record<string, number>
+  );
 
   const addLead = (lead: Omit<Lead, "id">) => {
     const newLead = { ...lead, id: Date.now().toString() };
@@ -124,7 +160,7 @@ export default function CRMPage() {
     const headers = "Name,Business,Email,Source,Status,Deal Value,Next Action,Last Contact,Notes";
     const rows = leads.map(
       (l) =>
-        `"${l.name}","${l.business}","${l.email}","${l.source}","${l.status}",${l.dealValue},"${l.nextAction}","${l.lastContact}","${l.notes}"`
+        `"${l.name}","${l.business}","${l.email}","${l.source}","${l.status}",${l.dealValue},"${l.nextAction}","${l.lastContact}","${l.notes.replace(/"/g, '""')}"`
     );
     const csv = [headers, ...rows].join("\n");
     const blob = new Blob([csv], { type: "text/csv" });
@@ -175,6 +211,25 @@ export default function CRMPage() {
           />
         </div>
 
+        {/* Leads by status */}
+        <div className="bg-white rounded-xl shadow-sm p-4 mb-6">
+          <p className="text-sm text-muted mb-2 font-medium">Leads by Status</p>
+          <div className="flex flex-wrap gap-3">
+            {STATUSES.map((s) => (
+              <div key={s} className="flex items-center gap-2">
+                <span
+                  className={`inline-block px-2 py-0.5 rounded-full text-xs font-medium ${STATUS_COLORS[s]}`}
+                >
+                  {s}
+                </span>
+                <span className="text-sm font-semibold text-secondary">
+                  {statusCounts[s]}
+                </span>
+              </div>
+            ))}
+          </div>
+        </div>
+
         {/* Status filters */}
         <div className="flex flex-wrap gap-2 mb-4">
           {["All", ...STATUSES].map((s) => (
@@ -207,18 +262,19 @@ export default function CRMPage() {
                 <th className="p-3 font-medium">Value</th>
                 <th className="p-3 font-medium">Last Contact</th>
                 <th className="p-3 font-medium">Next Action</th>
+                <th className="p-3 font-medium">Notes</th>
                 <th className="p-3 font-medium">Actions</th>
               </tr>
             </thead>
             <tbody>
-              {filtered.length === 0 && (
+              {sorted.length === 0 && (
                 <tr>
-                  <td colSpan={8} className="p-8 text-center text-muted">
+                  <td colSpan={9} className="p-8 text-center text-muted">
                     No leads yet. Click &quot;+ Add Lead&quot; to get started.
                   </td>
                 </tr>
               )}
-              {filtered.map((lead) => (
+              {sorted.map((lead) => (
                 <tr
                   key={lead.id}
                   className="border-b border-border hover:bg-gray-50"
@@ -237,6 +293,9 @@ export default function CRMPage() {
                   <td className="p-3">{lead.lastContact}</td>
                   <td className="p-3 max-w-[200px] truncate">
                     {lead.nextAction}
+                  </td>
+                  <td className="p-3 max-w-[200px] truncate text-muted">
+                    {lead.notes}
                   </td>
                   <td className="p-3">
                     <div className="flex gap-1">

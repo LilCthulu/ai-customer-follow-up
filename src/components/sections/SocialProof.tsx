@@ -6,11 +6,10 @@ export default function SocialProof() {
           Why Trust Us
         </p>
         <h2 className="mt-2 text-2xl md:text-3xl font-bold text-secondary">
-          Built by Engineers Who Ship
+          Built by engineers with experience in AI, automation, and enterprise systems
         </h2>
         <p className="mt-4 text-muted max-w-2xl mx-auto">
-          We&apos;ve built AI systems, automation platforms, and enterprise
-          software. Now we bring that expertise to small businesses — at a price
+          We bring that expertise to small businesses — at a price
           that makes sense.
         </p>
         <div className="mt-10 grid grid-cols-1 sm:grid-cols-3 gap-8">
