@@ -137,7 +137,7 @@ export default function ContactForm({ onSubmitSuccess }: ContactFormProps) {
         disabled={status === "sending"}
         className="w-full py-4 bg-primary text-white font-semibold rounded-lg hover:bg-primary-dark transition-colors disabled:opacity-60"
       >
-        {status === "sending" ? "Sending..." : "Book My Free Audit →"}
+        {status === "sending" ? "Sending..." : "Book My Free Audit"}
       </button>
       {status === "error" && (
         <p className="text-red-500 text-sm text-center">

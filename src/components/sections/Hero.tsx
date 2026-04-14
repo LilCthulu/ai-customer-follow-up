@@ -14,7 +14,7 @@ export default function Hero() {
           href="#contact"
           className="inline-block mt-8 px-8 py-4 bg-primary text-white text-lg font-semibold rounded-xl hover:bg-primary-dark transition-colors shadow-lg shadow-primary/25"
         >
-          Book a Free AI Audit →
+          Book a Free AI Audit
         </a>
         <p className="mt-4 text-sm text-muted">
           No commitment. We&apos;ll show you exactly what can be automated.

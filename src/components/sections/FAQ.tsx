@@ -23,10 +23,6 @@ const faqs = [
     q: "Can I see a demo?",
     a: "Yes! Try our AI lead qualifier below. Fill out the contact form and our AI will have a quick conversation with you — that's the same kind of system we build for clients.",
   },
-  {
-    q: "What's the free AI audit?",
-    a: "A 15-minute call where we look at your daily workflow and identify what could be automated, how much time you'd save, and what it would cost. No pitch, no obligation. Just an honest assessment.",
-  },
 ];
 
 export default function FAQ() {

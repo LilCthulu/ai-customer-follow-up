@@ -1,18 +1,18 @@
 const steps = [
   {
     num: "1",
-    title: "Book a Free AI Audit",
-    desc: "We analyze your workflows and find the biggest automation opportunities. 15 minutes, no commitment.",
+    title: "Book a free AI audit",
+    desc: "We analyze your workflows and find automation opportunities.",
   },
   {
     num: "2",
-    title: "We Build It",
-    desc: "Custom AI automation built to your exact process. Delivered in 3-7 business days, not months.",
+    title: "We build it",
+    desc: "Custom AI automation delivered in 3-7 days.",
   },
   {
     num: "3",
-    title: "You Save Hours Every Week",
-    desc: "Ongoing support keeps everything running. We monitor, fix, and optimize so you don't have to.",
+    title: "You save hours every week",
+    desc: "Ongoing support to keep it running.",
   },
 ];
 

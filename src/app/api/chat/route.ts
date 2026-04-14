@@ -13,7 +13,7 @@ Rules:
 - When you wrap up, end your message with the exact string [CONVERSATION_COMPLETE]
 
 Our service packages for reference:
-1. AI Customer Follow-Up ($500-$1,500) - auto-respond to leads instantly
+1. AI Lead Follow-Up System ($1,000-$2,500) - auto-respond to leads instantly
 2. Customer Support Chatbot ($2,000-$4,000) - answer 80% of customer questions
 3. Document Intake Processor ($2,000-$5,000) - read and extract data from documents
 4. Smart Appointment Scheduler ($2,500-$5,000) - AI books meetings from email/chat
@@ -22,7 +22,7 @@ Our service packages for reference:
 const SUMMARY_PROMPT = `Based on the following conversation transcript between an AI assistant and a prospect, generate a structured lead summary in this exact format:
 
 LEAD SCORE: [Hot / Warm / Cold]
-RECOMMENDED PACKAGE: [one of: AI Customer Follow-Up, Customer Support Chatbot, Document Intake Processor, Smart Appointment Scheduler, Custom Workflow Automation]
+RECOMMENDED PACKAGE: [one of: AI Lead Follow-Up System, Customer Support Chatbot, Document Intake Processor, Smart Appointment Scheduler, Custom Workflow Automation]
 TALKING POINTS:
 - [point 1]
 - [point 2]
